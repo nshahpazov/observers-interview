@@ -3,6 +3,16 @@ from typing import Any
 from .subscription import Subscription
 
 
+def _matches_subscription(pattern: str, event_name: str) -> bool:
+    if pattern == "*":
+        return True
+    if pattern == event_name:
+        return True
+    if pattern.endswith(".*"):
+        return event_name.startswith(pattern[:-1])
+    return False
+
+
 class EventBus:
     def __init__(self) -> None:
         self._subscribers: dict[str, list] = {}
@@ -15,5 +25,8 @@ class EventBus:
         self._subscribers.pop(event_name, None)
 
     def publish(self, event_name: str, payload: Any) -> None:
-        for handler in self._subscribers.get(event_name, []):
-            handler(payload)
+        event = {"name": event_name, "payload": payload}
+        for pattern, handlers in self._subscribers.items():
+            if _matches_subscription(pattern, event_name):
+                for handler in handlers:
+                    handler(event)
