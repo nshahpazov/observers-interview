@@ -1,0 +1,10 @@
+[project]
+name = "observers-interview"
+version = "0.1.0"
+description = "In-memory Observer / Pub-Sub interview kata"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+test = ["pytest>=8.0"]
