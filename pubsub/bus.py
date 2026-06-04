@@ -1,5 +1,6 @@
 from typing import Any
 
+from .result import PublishResult
 from .subscription import Subscription
 
 
@@ -24,9 +25,14 @@ class EventBus:
     def _unsubscribe(self, event_name: str, handler) -> None:
         self._subscribers.pop(event_name, None)
 
-    def publish(self, event_name: str, payload: Any) -> None:
+    def publish(self, event_name: str, payload: Any) -> PublishResult:
         event = {"name": event_name, "payload": payload}
+        result = PublishResult()
+
         for pattern, handlers in self._subscribers.items():
             if _matches_subscription(pattern, event_name):
                 for handler in handlers:
                     handler(event)
+                    result.delivered += 1
+
+        return result
