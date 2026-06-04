@@ -15,11 +15,14 @@ This repository evolves through four tagged steps:
 
 ## Setup
 
-Run:
+Create a virtual environment and install dependencies:
 
 ```bash
 make install
 ```
+
+`make install` creates `.venv` and installs the package with test dependencies into it.
+You can still activate the environment manually with `source .venv/bin/activate` if you prefer.
 
 ## Running tests
 

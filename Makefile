@@ -1,22 +1,38 @@
-.PHONY: install test step-1 step-2 step-3 step-4 steps
+.PHONY: venv install test step-1 step-2 step-3 step-4 steps
 
-install:
-	python -m pip install -e .[test]
+PYTHON ?= python3
+VENV ?= .venv
+VENV_PYTHON := $(VENV)/bin/python
+TOOLING_FILES := .gitignore Makefile README.md
+
+define checkout_step
+	@tmp_dir=$$(mktemp -d) && \
+	cp $(TOOLING_FILES) "$$tmp_dir"/ && \
+	git checkout -f $(1) && \
+	cp "$$tmp_dir"/.gitignore "$$tmp_dir"/Makefile "$$tmp_dir"/README.md . && \
+	rm -rf "$$tmp_dir"
+endef
+
+venv:
+	test -x $(VENV_PYTHON) || $(PYTHON) -m venv $(VENV)
+
+install: venv
+	$(VENV_PYTHON) -m pip install -e ".[test]"
 
 test:
-	pytest
+	$(VENV_PYTHON) -m pytest
 
 step-1:
-	git checkout -f step-1
+	$(call checkout_step,step-1)
 
 step-2:
-	git checkout -f step-2
+	$(call checkout_step,step-2)
 
 step-3:
-	git checkout -f step-3
+	$(call checkout_step,step-3)
 
 step-4:
-	git checkout -f step-4
+	$(call checkout_step,step-4)
 
 steps:
 	@echo "Available steps:"
